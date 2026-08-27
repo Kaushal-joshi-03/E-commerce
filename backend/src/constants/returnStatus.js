@@ -1,0 +1,10 @@
+export const RETURN_STATUS = {
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  REFUNDED: 'REFUNDED',
+};
+
+export const RETURN_STATUS_LIST = Object.values(RETURN_STATUS);
+
+export default RETURN_STATUS;

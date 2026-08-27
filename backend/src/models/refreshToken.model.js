@@ -1,0 +1,54 @@
+import mongoose from 'mongoose';
+
+const refreshTokenSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+    tokenHash: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    expiresAt: {
+      type: Date,
+      required: true,
+    },
+    revokedAt: {
+      type: Date,
+      default: null,
+    },
+    replacedByTokenHash: {
+      type: String,
+      default: null,
+    },
+    ipAddress: {
+      type: String,
+      default: '',
+    },
+    userAgent: {
+      type: String,
+      default: '',
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// TTL index to automatically purge expired tokens
+refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+refreshTokenSchema.virtual('isExpired').get(function () {
+  return Date.now() >= this.expiresAt.getTime();
+});
+
+refreshTokenSchema.virtual('isActive').get(function () {
+  return !this.revokedAt && !this.isExpired;
+});
+
+export const RefreshToken = mongoose.model('RefreshToken', refreshTokenSchema);
+export default RefreshToken;
